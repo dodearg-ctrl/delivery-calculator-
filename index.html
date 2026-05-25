@@ -1,0 +1,370 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Ongkir Delivery Calculator</title>
+<style>
+  :root {
+    --primary: #2563eb;
+    --primary-dark: #1d4ed8;
+    --success: #10b981;
+    --danger: #ef4444;
+    --bg: #f3f4f6;
+    --card: #ffffff;
+    --text: #111827;
+    --muted: #6b7280;
+    --border: #e5e7eb;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    line-height: 1.5;
+    padding: 16px;
+    min-height: 100vh;
+  }
+  .container {
+    max-width: 480px;
+    margin: 0 auto;
+  }
+  header {
+    text-align: center;
+    margin-bottom: 24px;
+  }
+  header h1 {
+    font-size: 1.5rem;
+    margin-bottom: 4px;
+  }
+  header p {
+    color: var(--muted);
+    font-size: 0.875rem;
+  }
+  .card {
+    background: var(--card);
+    border-radius: 16px;
+    padding: 20px;
+    margin-bottom: 16px;
+    box-shadow: 0 1px 3px rgba(0,0,0,0.08);
+  }
+  .card h2 {
+    font-size: 1rem;
+    margin-bottom: 16px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+  label {
+    display: block;
+    font-size: 0.875rem;
+    font-weight: 600;
+    margin-bottom: 6px;
+    color: var(--text);
+  }
+  input[type="number"] {
+    width: 100%;
+    padding: 12px 14px;
+    font-size: 1rem;
+    border: 2px solid var(--border);
+    border-radius: 10px;
+    outline: none;
+    transition: border-color 0.2s;
+  }
+  input[type="number"]:focus {
+    border-color: var(--primary);
+  }
+  .input-hint {
+    font-size: 0.75rem;
+    color: var(--muted);
+    margin-top: 4px;
+  }
+  .btn {
+    width: 100%;
+    padding: 14px;
+    font-size: 1rem;
+    font-weight: 600;
+    color: white;
+    background: var(--primary);
+    border: none;
+    border-radius: 10px;
+    cursor: pointer;
+    transition: background 0.2s;
+    margin-top: 12px;
+  }
+  .btn:active {
+    background: var(--primary-dark);
+    transform: scale(0.98);
+  }
+  .result-box {
+    text-align: center;
+    padding: 24px;
+    background: linear-gradient(135deg, #eff6ff 0%, #dbeafe 100%);
+    border-radius: 12px;
+    margin-top: 16px;
+    border: 1px solid #bfdbfe;
+  }
+  .result-label {
+    font-size: 0.875rem;
+    color: var(--muted);
+    margin-bottom: 4px;
+  }
+  .result-value {
+    font-size: 2rem;
+    font-weight: 800;
+    color: var(--primary-dark);
+    letter-spacing: -0.5px;
+  }
+  .result-detail {
+    font-size: 0.8rem;
+    color: var(--muted);
+    margin-top: 8px;
+  }
+  .error {
+    color: var(--danger);
+    font-size: 0.875rem;
+    margin-top: 8px;
+    display: none;
+  }
+  .quick-tags {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin-top: 10px;
+  }
+  .tag {
+    padding: 6px 12px;
+    background: #eff6ff;
+    color: var(--primary);
+    border-radius: 20px;
+    font-size: 0.8rem;
+    font-weight: 600;
+    cursor: pointer;
+    border: 1px solid #bfdbfe;
+    user-select: none;
+  }
+  .tag:active {
+    background: #dbeafe;
+  }
+  .config-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 12px;
+  }
+  .config-grid .full {
+    grid-column: 1 / -1;
+  }
+  .formula-box {
+    background: #f9fafb;
+    border: 1px dashed var(--border);
+    border-radius: 10px;
+    padding: 14px;
+    font-size: 0.85rem;
+    color: var(--muted);
+    margin-top: 12px;
+  }
+  .formula-box code {
+    background: #e5e7eb;
+    padding: 2px 6px;
+    border-radius: 4px;
+    font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+  }
+  footer {
+    text-align: center;
+    font-size: 0.75rem;
+    color: var(--muted);
+    margin-top: 24px;
+    padding-bottom: 24px;
+  }
+  .hidden { display: none !important; }
+</style>
+</head>
+<body>
+
+<div class="container">
+  <header>
+    <h1>🚚 Delivery Fee Calculator</h1>
+    <p>Hitung ongkir instan berbasis jarak</p>
+  </header>
+
+  <div class="card">
+    <label for="distance">Jarak Pengiriman (km)</label>
+    <input type="number" id="distance" placeholder="Contoh: 4.5" step="0.1" min="0">
+    <div class="quick-tags">
+      <span class="tag" onclick="setDistance(1)">1 km</span>
+      <span class="tag" onclick="setDistance(2.5)">2.5 km</span>
+      <span class="tag" onclick="setDistance(3)">3 km</span>
+      <span class="tag" onclick="setDistance(4)">4 km</span>
+      <span class="tag" onclick="setDistance(7.5)">7.5 km</span>
+      <span class="tag" onclick="setDistance(10)">10 km</span>
+    </div>
+    <div class="error" id="errorMsg"></div>
+    <button class="btn" onclick="calculate()">Hitung Ongkir</button>
+
+    <div id="resultArea" class="result-box hidden">
+      <div class="result-label">Estimasi Ongkir</div>
+      <div class="result-value" id="resultValue">Rp0</div>
+      <div class="result-detail" id="resultDetail">-</div>
+    </div>
+  </div>
+
+  <div class="card">
+    <h2>⚙️ Pengaturan Harga</h2>
+    <div class="config-grid">
+      <div>
+        <label for="minFee">Minimum (Rp)</label>
+        <input type="number" id="minFee" value="12000" step="500">
+      </div>
+      <div>
+        <label for="ratePerKm">Tarif /km (Rp)</label>
+        <input type="number" id="ratePerKm" value="2500" step="100">
+      </div>
+      <div class="full">
+        <label for="includedKm">Jarak Minimum (km)</label>
+        <input type="number" id="includedKm" value="3" step="0.5">
+      </div>
+    </div>
+    <div class="formula-box">
+      <strong>Formula:</strong><br>
+      Jarak ≤ <code id="formulaIncluded">3</code> km = <code id="formulaMin">12.000</code><br>
+      Jarak > <code id="formulaIncluded2">3</code> km = <code id="formulaMin2">12.000</code> + (jarak − <code id="formulaIncluded3">3</code>) × <code id="formulaRate">2.500</code>
+    </div>
+  </div>
+
+  <div class="card">
+    <h2>📋 Tabel Contoh</h2>
+    <div class="formula-box" style="font-size:0.8rem; line-height:1.8;">
+      <div id="examplesTable">Memuat...</div>
+    </div>
+  </div>
+</div>
+
+<<footer>
+  Dibuat untuk akses gratis • Bisa dibuka di browser mana saja
+</footer>
+
+<script>
+class DeliveryPricingConfig {
+  constructor({ minimumFee = 12000, includedDistanceKm = 3, ratePerKm = 2500 } = {}) {
+    this.minimumFee = minimumFee;
+    this.includedDistanceKm = includedDistanceKm;
+    this.ratePerKm = ratePerKm;
+  }
+}
+
+class DeliveryFeeCalculator {
+  constructor(config = new DeliveryPricingConfig()) {
+    this.config = config;
+  }
+  calculate(distanceKm) {
+    if (typeof distanceKm !== 'number') throw new Error('Jarak harus angka');
+    if (Number.isNaN(distanceKm)) throw new Error('Jarak tidak valid');
+    if (!Number.isFinite(distanceKm)) throw new Error('Jarak harus finit');
+    if (distanceKm < 0) throw new Error('Jarak tidak boleh negatif');
+
+    const { minimumFee, includedDistanceKm, ratePerKm } = this.config;
+    if (distanceKm <= includedDistanceKm) return minimumFee;
+    const additional = distanceKm - includedDistanceKm;
+    return Math.round(minimumFee + (additional * ratePerKm));
+  }
+}
+
+function formatRupiah(num) {
+  return 'Rp' + num.toLocaleString('id-ID');
+}
+
+function getConfigFromInputs() {
+  return new DeliveryPricingConfig({
+    minimumFee: parseFloat(document.getElementById('minFee').value) || 12000,
+    includedDistanceKm: parseFloat(document.getElementById('includedKm').value) || 3,
+    ratePerKm: parseFloat(document.getElementById('ratePerKm').value) || 2500
+  });
+}
+
+function updateFormulaDisplay() {
+  const min = document.getElementById('minFee').value || 12000;
+  const inc = document.getElementById('includedKm').value || 3;
+  const rate = document.getElementById('ratePerKm').value || 2500;
+  document.getElementById('formulaIncluded').textContent = inc;
+  document.getElementById('formulaIncluded2').textContent = inc;
+  document.getElementById('formulaIncluded3').textContent = inc;
+  document.getElementById('formulaMin').textContent = parseFloat(min).toLocaleString('id-ID');
+  document.getElementById('formulaMin2').textContent = parseFloat(min).toLocaleString('id-ID');
+  document.getElementById('formulaRate').textContent = parseFloat(rate).toLocaleString('id-ID');
+  renderExamples();
+}
+
+function renderExamples() {
+  const cfg = getConfigFromInputs();
+  const calc = new DeliveryFeeCalculator(cfg);
+  const distances = [1, 2.5, 3, 4, 7.5, 10];
+  let html = '';
+  distances.forEach(d => {
+    const fee = calc.calculate(d);
+    const detail = d <= cfg.includedDistanceKm 
+      ? 'Minimum fee' 
+      : `+${(d - cfg.includedDistanceKm).toFixed(1)} km × ${formatRupiah(cfg.ratePerKm)}`;
+    html += `<div style="display:flex; justify-content:space-between; border-bottom:1px dashed #e5e7eb; padding:4px 0;">
+      <span>${d} km</span>
+      <span><strong>${formatRupiah(fee)}</strong> <span style="color:#9ca3af">(${detail})</span></span>
+    </div>`;
+  });
+  document.getElementById('examplesTable').innerHTML = html;
+}
+
+function setDistance(val) {
+  document.getElementById('distance').value = val;
+  calculate();
+}
+
+function calculate() {
+  const input = document.getElementById('distance');
+  const errorEl = document.getElementById('errorMsg');
+  const resultArea = document.getElementById('resultArea');
+  const resultValue = document.getElementById('resultValue');
+  const resultDetail = document.getElementById('resultDetail');
+
+  errorEl.style.display = 'none';
+  resultArea.classList.add('hidden');
+
+  const raw = input.value.trim();
+  if (raw === '') {
+    errorEl.textContent = 'Masukkan jarak terlebih dahulu';
+    errorEl.style.display = 'block';
+    return;
+  }
+
+  const distance = parseFloat(raw);
+  const cfg = getConfigFromInputs();
+  const calculator = new DeliveryFeeCalculator(cfg);
+
+  try {
+    const fee = calculator.calculate(distance);
+    resultValue.textContent = formatRupiah(fee);
+    if (distance <= cfg.includedDistanceKm) {
+      resultDetail.textContent = `Jarak ${distance} km masuk dalam tarif minimum (${cfg.includedDistanceKm} km)`;
+    } else {
+      const extra = distance - cfg.includedDistanceKm;
+      const extraCost = Math.round(extra * cfg.ratePerKm);
+      resultDetail.textContent = `Minimum ${formatRupiah(cfg.minimumFee)} + ${extra.toFixed(1)} km tambahan × ${formatRupiah(cfg.ratePerKm)} = ${formatRupiah(extraCost)}`;
+    }
+    resultArea.classList.remove('hidden');
+  } catch (e) {
+    errorEl.textContent = e.message;
+    errorEl.style.display = 'block';
+  }
+}
+
+['minFee','includedKm','ratePerKm'].forEach(id => {
+  document.getElementById(id).addEventListener('input', updateFormulaDisplay);
+});
+
+document.getElementById('distance').addEventListener('keypress', function(e) {
+  if (e.key === 'Enter') calculate();
+});
+
+updateFormulaDisplay();
+</script>
+
+</body>
+</html>
